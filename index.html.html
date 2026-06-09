@@ -1,0 +1,270 @@
+<!-- NORD — Plan de Trabajo · cronograma AMARILLA / TUPI -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NORD — Plan de Trabajo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F5F6; --ink:#1B1D1F; --muted:#6B7075; --line:rgba(20,22,24,.10);
+    --amf:#F2B53D; --amb:#C7871A;            /* AMARILLA — ámbar (la marca) */
+    --tuf:#8C2230; --tub:#5E121C;            /* TUPI — bordó (la marca) */
+    --pef:#2F837A; --peb:#1F5C55;            /* Permisos — teal */
+    --crit:#E60026;
+    --groupbg:#EAECEE;
+    --rowh:42px; --grouph:32px; --weekw:40px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif}
+  .wrap{max-width:1320px;margin:0 auto;padding:34px 26px 60px}
+
+  /* Header */
+  .masthead{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:22px}
+  .eyebrow{font-family:"Schibsted Grotesk",sans-serif;font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+  h1{font-family:"Schibsted Grotesk",sans-serif;font-weight:700;font-size:46px;line-height:.96;margin:6px 0 10px;letter-spacing:.01em}
+  .sub{display:flex;flex-wrap:wrap;gap:18px;align-items:baseline;font-size:13px;color:var(--muted)}
+  .sub b{color:var(--ink);font-weight:600}
+  .stamp{font-family:"Spline Sans Mono",monospace;font-size:11.5px;color:var(--muted)}
+
+  /* Legend */
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0 14px;font-size:12px;align-items:center}
+  .lg{display:flex;align-items:center;gap:7px;color:var(--muted)}
+  .sw{width:22px;height:11px;border-radius:2px;display:inline-block}
+  .sw.am{background:var(--amf);border:1px solid var(--amb)}
+  .sw.tu{background:var(--tuf);border:1px solid var(--tub)}
+  .sw.pe{background:var(--pef);border:1px solid var(--peb)}
+  .sw.cr{background:repeating-linear-gradient(45deg,#fff,#fff 3px,var(--crit) 3px,var(--crit) 6px);border:1px solid var(--crit)}
+  .msbub{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;font-family:"Spline Sans Mono",monospace;font-size:10px;font-weight:500}
+
+  /* Gantt frame */
+  .gantt{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+  .labels{flex:0 0 296px;border-right:2px solid var(--ink)}
+  .scroll{flex:1;overflow-x:auto}
+  .canvas{position:relative}
+
+  .headspace{border-bottom:1px solid var(--line)}
+  .lblhead{display:flex;align-items:flex-end;padding:8px 14px;font-family:"Schibsted Grotesk",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--muted)}
+
+  .grp{height:var(--grouph);display:flex;align-items:center;gap:9px;padding:0 14px;background:var(--groupbg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .grp .dot{width:10px;height:10px;border-radius:2px}
+  .grp .nm{font-family:"Schibsted Grotesk",sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+  .grp .ds{font-size:10.5px;color:var(--muted);margin-left:auto;font-weight:500}
+  .grpbody{height:var(--grouph);background:var(--groupbg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+  .tl{height:var(--rowh);display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line)}
+  .tl .t{font-size:12.5px;font-weight:500;line-height:1.15}
+  .tl .m{font-size:10px;color:var(--muted);margin-top:2px}
+  .tl.cr .t::after{content:" ▲";color:var(--crit);font-size:9px;vertical-align:middle}
+
+  .rowline{height:var(--rowh);border-bottom:1px solid var(--line)}
+  .bar{position:absolute;height:18px;border-radius:3px;display:flex;align-items:center;z-index:4}
+  .bar.am{background:var(--amf);border:1px solid var(--amb)}
+  .bar.tu{background:var(--tuf);border:1px solid var(--tub)}
+  .bar.pe{background:var(--pef);border:1px solid var(--peb)}
+  .bar.cr{background:repeating-linear-gradient(45deg,#fff,#fff 4px,#ffd6dc 4px,#ffd6dc 8px);border:1.5px solid var(--crit)}
+  .bar span{font-family:"Spline Sans Mono",monospace;font-size:9.5px;padding:0 6px;white-space:nowrap;color:rgba(255,255,255,.95)}
+  .bar.am span{color:#3a2a05}.bar.cr span{color:var(--crit)}
+
+  .mline{position:absolute;top:0;width:0;border-left:1px dashed rgba(28,27,24,.32);z-index:2}
+  .mline.cr{border-left:1.5px dashed var(--crit)}
+  .today{position:absolute;top:0;width:0;border-left:2px solid var(--amb);z-index:3}
+  .weekline{position:absolute;top:0;width:0;border-left:1px solid rgba(28,27,24,.05);z-index:1}
+
+  /* header bands */
+  .months{position:relative;height:24px;border-bottom:1px solid var(--line)}
+  .moncell{position:absolute;top:0;height:24px;display:flex;align-items:center;padding-left:7px;font-family:"Schibsted Grotesk",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--muted);border-left:1px solid var(--line)}
+  .weeks{position:relative;height:18px;border-bottom:1px solid var(--line)}
+  .wktick{position:absolute;top:0;height:18px;font-family:"Spline Sans Mono",monospace;font-size:9px;color:#a8a59e;padding-left:3px}
+  .msband{position:relative;height:26px}
+  .msbubpos{position:absolute;top:4px;transform:translateX(-50%);width:17px;height:17px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;font-family:"Spline Sans Mono",monospace;font-size:10px;z-index:5}
+  .msbubpos.cr{border-color:var(--crit);color:var(--crit)}
+
+  /* milestone legend + panels */
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+  .panel{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:#fff}
+  .panel h3{font-family:"Schibsted Grotesk",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:13px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .mitem{display:flex;gap:10px;align-items:baseline;padding:6px 0;font-size:12.5px;border-bottom:1px dotted var(--line)}
+  .mitem:last-child{border-bottom:0}
+  .mitem .n{flex:0 0 18px;height:18px;border-radius:50%;border:1.4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:"Spline Sans Mono",monospace;font-size:9.5px;align-self:center}
+  .mitem.cr .n{border-color:var(--crit);color:var(--crit)}
+  .mitem .d{font-family:"Spline Sans Mono",monospace;font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+  .ask{padding:8px 0;border-bottom:1px dotted var(--line);font-size:12.5px;display:flex;gap:10px;align-items:baseline}
+  .ask:last-child{border-bottom:0}
+  .ask .d{font-family:"Spline Sans Mono",monospace;font-size:11px;font-weight:500;color:var(--tub);flex:0 0 56px}
+  .note{font-size:12.5px;line-height:1.5;color:var(--ink)}
+  .note .flag{color:var(--crit);font-weight:600}
+  .note p{margin:0 0 9px}
+  .fullnote{grid-column:1 / -1}
+  .foot{margin-top:24px;font-family:"Spline Sans Mono",monospace;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+  @media (max-width:760px){.panels{grid-template-columns:1fr}h1{font-size:34px}}
+  @media print{.scroll{overflow:visible}body{background:#fff}}
+</style>
+
+<div class="wrap">
+  <div class="masthead">
+    <h1>NORD — Plan de Trabajo</h1>
+    <div class="sub">
+      <span class="stamp">Draft · 9 jun 2026</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="lg"><span class="sw am"></span> AMARILLA</span>
+    <span class="lg"><span class="sw tu"></span> TUPI</span>
+    <span class="lg"><span class="sw pe"></span> Permisos y cierre</span>
+    <span class="lg"><span class="sw cr"></span> Crítico / bloqueante</span>
+    <span class="lg"><span class="msbub">N</span> Milestone</span>
+  </div>
+
+  <div class="gantt">
+    <div class="labels" id="labels"></div>
+    <div class="scroll"><div class="canvas" id="canvas"></div></div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h3>Milestones</h3>
+      <div id="mslegend"></div>
+    </div>
+    <div class="panel">
+      <h3>Compromisos a pedir a TUPI</h3>
+      <div class="ask"><span class="d">19 jun</span><span>Devolución de las 11 observaciones de planta (enviadas 5 jun), incluida la resolución del parking.</span></div>
+      <div class="ask"><span class="d">24 jun</span><span>Vistas y fachadas corregidas + material nuevo que responda a lo pedido por Pablo.</span></div>
+      <div class="ask"><span class="d">3 jul</span><span>Materialidad de fachada y esquema de estructura general.</span></div>
+      <div class="ask"><span class="d">10 jul</span><span>Definiciones mínimas de envolvente para que AMARILLA modele el LOD 200.</span></div>
+    </div>
+    <div class="panel fullnote">
+      <h3>Notas y dependencias</h3>
+      <div class="note">
+        <p><span class="flag">Parking ↔ estructura — punto de coordinación.</span> La observación de parking señala que la modulación de columnas está forzada por el giro de vehículos. La grilla estructural no puede cerrarse antes de que TUPI resuelva el parking (19 jun): el predimensionado de esa zona depende de esa devolución.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">DRAFT</div>
+</div>
+
+<script>
+(function(){
+  const START=new Date('2026-06-08T00:00:00');
+  const END=new Date('2026-11-22T00:00:00');
+  const WEEKW=40, DAYW=WEEKW/7, GROUPH=32, ROWH=42;
+  const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const d=s=>new Date(s+'T00:00:00');
+  const off=date=>(d(date)-START)/86400000;
+  const px=date=>off(date)*DAYW;
+  const totalDays=(END-START)/86400000;
+  const chartW=totalDays*DAYW;
+
+  const tracks=[
+    {id:'tu',name:'TUPI',ds:'Definiciones de proyecto',tasks:[
+      {t:'Resolver observaciones de planta',m:'11 obs. · enviadas 5 jun · incluye parking',s:'2026-06-09',e:'2026-06-19'},
+      {t:'Resolver vistas y fachadas + material nuevo',m:'recibidas 3 jun · no aprobadas',s:'2026-06-09',e:'2026-06-24'},
+      {t:'Materialidad de fachada + estructura general',m:'input para la envolvente',s:'2026-06-24',e:'2026-07-03'},
+      {t:'Definiciones mínimas para LOD 200',m:'envolvente · encuentros · terminaciones',s:'2026-07-03',e:'2026-07-10'},
+    ]},
+    {id:'am',name:'AMARILLA',ds:'Estructura · modelo · cómputo',tasks:[
+      {t:'Comparativa de presupuestos + adjudicar calculista',m:'2 presupuestos listos · pend. OK Ezequiel',s:'2026-06-09',e:'2026-06-16'},
+      {t:'Esquema mínimo estructural',m:'',s:'2026-06-09',e:'2026-06-19'},
+      {t:'Predimensionado → 1.er boceto estructural',m:'≤ 30 días',s:'2026-06-17',e:'2026-07-08'},
+      {t:'Verificación y ajuste a normativa',m:'retiros · superficie · FOT/FOS',s:'2026-07-01',e:'2026-07-17',cr:true},
+      {t:'Definición de sistemas e instalaciones',m:'arranca en la reunión con Pablo',s:'2026-06-23',e:'2026-07-17'},
+      {t:'Modelado LOD 200 / Digital Twin',m:'requiere normativa + envolvente TUPI',s:'2026-07-20',e:'2026-08-21'},
+      {t:'ROM — cómputo y presupuesto',m:'',s:'2026-08-24',e:'2026-09-18'},
+    ]},
+    {id:'pe',name:'PERMISOS Y CIERRE',ds:'Gestoría · aprobación · pre-obra',tasks:[
+      {t:'Actualizar presupuesto de gestoría + adjudicar',m:'',s:'2026-07-17',e:'2026-07-24'},
+      {t:'Proceso de aprobación municipal',m:'≈ 3 meses',s:'2026-08-01',e:'2026-10-31'},
+      {t:'Pre-construcción (preparación)',m:'',s:'2026-09-21',e:'2026-11-15'},
+    ]},
+  ];
+  const milestones=[
+    {n:1,t:'Reunión con Pablo',m:'sistemas + materialidad',date:'2026-06-23'},
+    {n:2,t:'Cierre de anteproyecto',m:'planta + fachada',date:'2026-07-03'},
+    {n:3,t:'1.er boceto estructural',m:'',date:'2026-07-08'},
+    {n:4,t:'Modelo ajustado a normativa',m:'condición para LOD 200',date:'2026-07-17',cr:true},
+    {n:5,t:'LOD 200 completo',m:'',date:'2026-08-21'},
+    {n:6,t:'ROM listo',m:'',date:'2026-09-18'},
+  ];
+  const fmt=date=>{const x=d(date);return x.getDate()+' '+MES[x.getMonth()];};
+
+  // ---- left labels ----
+  const L=document.getElementById('labels');
+  const headH=24+18+26;
+  let html='<div class="headspace" style="height:'+headH+'px"><div class="lblhead" style="height:100%">Etapa / entregable</div></div>';
+  const colorById={am:'var(--amf)',tu:'var(--tuf)',pe:'var(--pef)'};
+  tracks.forEach(tr=>{
+    html+='<div class="grp"><span class="dot" style="background:'+colorById[tr.id]+'"></span><span class="nm">'+tr.name+'</span><span class="ds">'+tr.ds+'</span></div>';
+    tr.tasks.forEach(tk=>{
+      html+='<div class="tl'+(tk.cr?' cr':'')+'"><div><div class="t">'+tk.t+'</div>'+(tk.m?'<div class="m">'+tk.m+'</div>':'')+'</div></div>';
+    });
+  });
+  L.innerHTML=html;
+
+  // ---- right canvas ----
+  const C=document.getElementById('canvas');
+  C.style.width=chartW+'px';
+
+  // months band
+  let bands='<div class="months" style="width:'+chartW+'px">';
+  let cur=new Date(START);
+  while(cur<END){
+    const mStart=new Date(cur);
+    const mEnd=new Date(cur.getFullYear(),cur.getMonth()+1,1);
+    const segStart=mStart<START?START:mStart;
+    const segEnd=mEnd>END?END:mEnd;
+    const left=((segStart-START)/86400000)*DAYW;
+    const w=((segEnd-segStart)/86400000)*DAYW;
+    bands+='<div class="moncell" style="left:'+left+'px;width:'+w+'px">'+MES[mStart.getMonth()]+' \u2019'+String(mStart.getFullYear()).slice(2)+'</div>';
+    cur=mEnd;
+  }
+  bands+='</div>';
+
+  // weeks band
+  bands+='<div class="weeks" style="width:'+chartW+'px">';
+  for(let dday=0;dday<=totalDays;dday+=7){
+    const dt=new Date(START.getTime()+dday*86400000);
+    bands+='<div class="wktick" style="left:'+(dday*DAYW)+'px">'+dt.getDate()+'</div>';
+  }
+  bands+='</div>';
+
+  // milestone bubble band
+  bands+='<div class="msband" style="width:'+chartW+'px">';
+  milestones.forEach(ms=>{
+    bands+='<div class="msbubpos'+(ms.cr?' cr':'')+'" style="left:'+px(ms.date)+'px">'+ms.n+'</div>';
+  });
+  bands+='</div>';
+
+  // body
+  const rows=[];
+  tracks.forEach(tr=>{rows.push({grp:true});tr.tasks.forEach(tk=>rows.push({grp:false,id:tr.id,tk:tk}));});
+  const bodyH=rows.reduce((a,r)=>a+(r.grp?GROUPH:ROWH),0);
+
+  let body='<div style="position:relative;width:'+chartW+'px;height:'+bodyH+'px">';
+  // week gridlines
+  for(let dday=0;dday<=totalDays;dday+=7){ body+='<div class="weekline" style="left:'+(dday*DAYW)+'px;height:'+bodyH+'px"></div>'; }
+  // milestone lines
+  milestones.forEach(ms=>{ body+='<div class="mline'+(ms.cr?' cr':'')+'" style="left:'+px(ms.date)+'px;height:'+bodyH+'px"></div>'; });
+  // today
+  body+='<div class="today" style="left:'+px('2026-06-09')+'px;height:'+bodyH+'px"></div>';
+  // row backgrounds + bars
+  let y=0;
+  rows.forEach(r=>{
+    if(r.grp){ body+='<div class="grpbody" style="position:absolute;top:'+y+'px;left:0;width:'+chartW+'px;height:'+GROUPH+'px"></div>'; y+=GROUPH; }
+    else{
+      body+='<div class="rowline" style="position:absolute;top:'+y+'px;left:0;width:'+chartW+'px;height:'+ROWH+'px"></div>';
+      const tk=r.tk, left=px(tk.s), w=Math.max(px(tk.e)-px(tk.s),6), top=y+(ROWH-18)/2;
+      const cls=tk.cr?'cr':r.id;
+      body+='<div class="bar '+cls+'" title="'+tk.t+' · '+fmt(tk.s)+' → '+fmt(tk.e)+'" style="left:'+left+'px;width:'+w+'px;top:'+top+'px"><span>'+fmt(tk.s)+' \u2013 '+fmt(tk.e)+'</span></div>';
+      y+=ROWH;
+    }
+  });
+  body+='</div>';
+  C.innerHTML=bands+body;
+
+  // milestone legend list
+  const ML=document.getElementById('mslegend');
+  ML.innerHTML=milestones.map(ms=>'<div class="mitem'+(ms.cr?' cr':'')+'"><span class="n">'+ms.n+'</span><span>'+ms.t+(ms.m?' <span style="color:var(--muted)">· '+ms.m+'</span>':'')+'</span><span class="d">'+fmt(ms.date)+'</span></div>').join('');
+})();
+</script>
